@@ -1,3 +1,4 @@
+
 from app.ai.schemas.story import (
     StoryEventExtractionRequest,
     StoryEventExtractionResponse,
@@ -9,15 +10,13 @@ from app.ai.story_base import (
 
 
 class StoryExtractionServiceError(Exception):
-    """Raised when story event extraction fails."""
+    pass
 
 
 async def extract_page_story_events(
     request: StoryEventExtractionRequest,
     provider: StoryEventExtractionProvider,
 ) -> StoryEventExtractionResponse:
-    """Extract and validate story events from a comic page."""
-
     try:
         result = await provider.extract_events(request)
 
@@ -30,6 +29,24 @@ async def extract_page_story_events(
             if event.page_number != request.page_number:
                 raise StoryExtractionServiceError(
                     "Story event has an incorrect page number."
+                )
+
+        for dialogue in result.dialogues:
+            if dialogue.page_number != request.page_number:
+                raise StoryExtractionServiceError(
+                    "Dialogue has an incorrect page number."
+                )
+
+        for development in result.plot_developments:
+            if development.page_number != request.page_number:
+                raise StoryExtractionServiceError(
+                    "Plot development has an incorrect page number."
+                )
+
+        for location in result.locations:
+            if location.first_appearance_page > request.page_number:
+                raise StoryExtractionServiceError(
+                    "Location has an invalid first appearance page."
                 )
 
         return result
