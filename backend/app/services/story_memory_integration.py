@@ -69,10 +69,10 @@ def integrate_story_memory(
         # Timeline entries contain the actual StoryEvent
         # inside their "event" attribute.
         summary = "\n".join(
-            entry.event.description.strip()
-            for entry in timeline.entries
-            if entry.event.description.strip()
-        )
+    entry.event.description.strip()
+    for entry in timeline.entries
+    if entry.event.description.strip()
+)
 
         current_story_state = {
             "timeline": timeline.model_dump(mode="json"),
