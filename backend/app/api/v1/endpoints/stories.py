@@ -24,6 +24,13 @@ from app.services.story_persistence import (
     get_saved_chapter_plan,
 )
 
+from app.ai.schemas.comic_output import ComicChapterRenderRequest
+
+from app.services.comic_chapter_pipeline import (
+    render_comic_chapter,
+    ComicChapterPipelineError,
+)
+
 router = APIRouter()
 
 
@@ -149,3 +156,62 @@ async def generate_chapters(
     except Exception:
         db.rollback()
         raise
+
+
+@router.post(
+    "/{storyline_id}/chapters/{chapter_number}/render",
+    status_code=status.HTTP_201_CREATED,
+)
+async def render_generated_chapter(
+    storyline_id: uuid.UUID,
+    chapter_number: int,
+    body: ComicChapterRenderRequest,
+    db: Session = Depends(get_db),
+):
+    if chapter_number < 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Chapter number must be at least 1.",
+        )
+
+    storyline = db.get(
+        GeneratedStoryline,
+        storyline_id,
+    )
+
+    if storyline is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Storyline not found.",
+        )
+
+    try:
+        result = await render_comic_chapter(
+            storyline_id=storyline_id,
+            chapter_number=chapter_number,
+            request=body,
+            db=db,
+        )
+
+        # The API owns the transaction and commits only after
+        # the entire rendering and persistence operation succeeds.
+        db.commit()
+
+        return result
+
+    except ComicChapterPipelineError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to render and save the comic chapter.",
+        ) from exc
+

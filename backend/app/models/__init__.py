@@ -1,3 +1,4 @@
+
 from app.models.base import Base
 from app.models.comic import Comic
 from app.models.comic_page import ComicPage
@@ -8,4 +9,17 @@ from app.models.generated_story import (
     GeneratedStoryline,
     GeneratedChapterPlan,
 )
-__all__ = ["Base", "Comic", "ComicPage", "Character", "StoryMemory"]
+
+from app.models.generated_comic import GeneratedComicChapter
+
+
+__all__ = [
+    "Base",
+    "Comic",
+    "ComicPage",
+    "Character",
+    "StoryMemory",
+    "GeneratedStoryline",
+    "GeneratedChapterPlan",
+    "GeneratedComicChapter",
+]
