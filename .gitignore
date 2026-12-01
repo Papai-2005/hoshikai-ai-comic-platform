@@ -28,3 +28,20 @@ Thumbs.db
 uploads/
 generated/
 '@ | Set-Content .gitignore
+
+# Backup archives
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Generated files
+storage/
+generated_test_images/
